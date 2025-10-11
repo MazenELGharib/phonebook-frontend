@@ -21,9 +21,9 @@ useEffect(()=>{
   })
 },[])
 
-const handleUpdate = (id,updatedNumber)=>{
+const handleUpdate = (id,exists,number)=>{
   phoneBookServ
-  .updateNumber(id,updatedNumber)
+  .updateNumber(id,number)
   .then(returnedObj=>{
     setPersons(persons.map(person => person.id !== id ? person : returnedObj))
     setSuccess(`Updated ${returnedObj.name} Number`)
@@ -31,7 +31,7 @@ const handleUpdate = (id,updatedNumber)=>{
     setName('')
     setNumber('')
   }).catch(err => {
-    setError(`Information of ${updatedNumber.name} has already been removed`)
+    setError(`Information of ${exists.name} has already been removed`)
     setTimeout(() =>{setError(null)}, 5000)
     console.log(err)
   })
@@ -46,7 +46,7 @@ const handleDelete = (id) =>{
     setSuccess(' Contact Deleted Successfully')
     setTimeout(()=>{setSuccess(null)},5000)
   }).catch(err=>{
-    setError(`Information of ${persons.find(p => p.id === id).name} has already been removed`)
+    setError(err.response?.data.error)
     setTimeout(() =>{setError(null)}, 5000)
     console.log(err)
   })
@@ -64,7 +64,7 @@ const handleAdd = (e) => {
   const exists = persons.find(person=> person.name.trim().toLowerCase() === name.trim().toLowerCase());
   if (exists) {
     if (window.confirm(`${name} is already added to phonebook, replace the old number with a new one ?`)) {
-      handleUpdate(exists.id,{...exists,number})
+      handleUpdate(exists.id,exists,number)
     }
     return
   }
